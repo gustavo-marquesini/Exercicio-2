@@ -1,0 +1,89 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct No {
+    int dado;
+    struct No *proximo;
+} No;
+
+No *buscar(No *lista, int valor, int *posicao) {
+    No *atual = lista;
+    *posicao = 0;
+
+    while (atual != NULL) {
+        if (atual->dado == valor) {
+            return atual;
+        }
+
+        atual = atual->proximo;
+        (*posicao)++;
+    }
+
+    return NULL;
+}
+
+void exibirLista(No *lista) {
+    No *atual = lista;
+
+    while (atual != NULL) {
+        printf("%d -> ", atual->dado);
+        atual = atual->proximo;
+    }
+
+    printf("NULL\n");
+}
+
+void inserirFinal(No **lista, int valor) {
+    No *novo = malloc(sizeof(No));
+
+    if (novo == NULL) {
+        return;
+    }
+
+    novo->dado = valor;
+    novo->proximo = NULL;
+
+    if (*lista == NULL) {
+        *lista = novo;
+        return;
+    }
+
+    No *atual = *lista;
+
+    while (atual->proximo != NULL) {
+        atual = atual->proximo;
+    }
+
+    atual->proximo = novo;
+}
+
+int main() {
+    No *lista = NULL;
+    int valor, posicao;
+
+    inserirFinal(&lista, 1);
+    inserirFinal(&lista, 2);
+    inserirFinal(&lista, 3);
+    inserirFinal(&lista, 4);
+    inserirFinal(&lista, 5);
+
+    printf("Lista: ");
+    exibirLista(lista);
+
+    printf("\nDigite o valor que deseja buscar: ");
+    scanf("%d", &valor);
+
+    No *resultado = buscar(lista, valor, &posicao);
+
+    if (resultado != NULL) {
+        printf("Elemento encontrado!\n");
+        printf("Valor: %d\n", resultado->dado);
+        printf("Endereco do no: %p\n", (void *)resultado);
+        printf("Posicao na lista: %d\n", posicao + 1);
+    } else {
+        printf("Elemento nao encontrado.\n");
+        printf("Retorno: NULL\n");
+    }
+
+    return 0;
+}
