@@ -1,0 +1,97 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct No {
+    int dado;
+    struct No *proximo;
+} No;
+
+void inserirFinal(No **inicio, int valor) {
+    No *novo = malloc(sizeof(No));
+
+    if (novo == NULL) {
+        return;
+    }
+
+    novo->dado = valor;
+    novo->proximo = NULL;
+
+    if (*inicio == NULL) {
+        *inicio = novo;
+        return;
+    }
+
+    No *atual = *inicio;
+
+    while (atual->proximo != NULL) {
+        atual = atual->proximo;
+    }
+
+    atual->proximo = novo;
+}
+
+void exibirLista(No *inicio) {
+    No *atual = inicio;
+
+    while (atual != NULL) {
+        printf("%d -> ", atual->dado);
+        atual = atual->proximo;
+    }
+
+    printf("NULL\n");
+}
+
+void estatisticas(No *inicio) {
+    if (inicio == NULL) {
+        printf("Lista vazia!\n");
+        return;
+    }
+
+    int quantidade = 0;
+    int maior = inicio->dado;
+    int menor = inicio->dado;
+    long long soma = 0;
+
+    No *atual = inicio;
+
+    while (atual != NULL) {
+        quantidade++;
+        soma += atual->dado;
+
+        if (atual->dado > maior) {
+            maior = atual->dado;
+        }
+
+        if (atual->dado < menor) {
+            menor = atual->dado;
+        }
+
+        atual = atual->proximo;
+    }
+
+    double media = (double)soma / quantidade;
+
+    printf("\n--- Estatisticas da Lista ---\n");
+    printf("Quantidade: %d\n", quantidade);
+    printf("Maior valor: %d\n", maior);
+    printf("Menor valor: %d\n", menor);
+    printf("Soma: %lld\n", soma);
+    printf("Media: %.2f\n", media);
+}
+
+int main() {
+    No *lista = NULL;
+
+    inserirFinal(&lista, 1);
+    inserirFinal(&lista, 2);
+    inserirFinal(&lista, 3);
+    inserirFinal(&lista, 4);
+    inserirFinal(&lista, 5);
+
+    printf("Lista: ");
+    exibirLista(lista);
+
+    estatisticas(lista);
+
+    return 0;
+}
