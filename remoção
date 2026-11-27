@@ -1,0 +1,128 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct No {
+    int dado;
+    struct No *proximo;
+} No;
+
+void exibirLista(No *inicio) {
+    No *atual = inicio;
+
+    while (atual != NULL) {
+        printf("%d -> ", atual->dado);
+        atual = atual->proximo;
+    }
+
+    printf("NULL\n");
+}
+
+void inserirFinal(No **inicio, int valor) {
+    No *novo = malloc(sizeof(No));
+
+    if (novo == NULL) {
+        return;
+    }
+
+    novo->dado = valor;
+    novo->proximo = NULL;
+
+    if (*inicio == NULL) {
+        *inicio = novo;
+        return;
+    }
+
+    No *atual = *inicio;
+
+    while (atual->proximo != NULL) {
+        atual = atual->proximo;
+    }
+
+    atual->proximo = novo;
+}
+
+void removerInicio(No **inicio) {
+    if (*inicio == NULL) {
+        return;
+    }
+
+    No *temp = *inicio;
+    *inicio = (*inicio)->proximo;
+
+    free(temp);
+}
+
+void removerFinal(No **inicio) {
+    if (*inicio == NULL) {
+        return;
+    }
+
+    if ((*inicio)->proximo == NULL) {
+        free(*inicio);
+        *inicio = NULL;
+        return;
+    }
+
+    No *atual = *inicio;
+
+    while (atual->proximo->proximo != NULL) {
+        atual = atual->proximo;
+    }
+
+    free(atual->proximo);
+    atual->proximo = NULL;
+}
+
+void removerValor(No **inicio, int valor) {
+    if (*inicio == NULL) {
+        return;
+    }
+
+    if ((*inicio)->dado == valor) {
+        removerInicio(inicio);
+        return;
+    }
+
+    No *atual = *inicio;
+
+    while (atual->proximo != NULL &&
+           atual->proximo->dado != valor) {
+        atual = atual->proximo;
+    }
+
+    if (atual->proximo == NULL) {
+        return;
+    }
+
+    No *temp = atual->proximo;
+    atual->proximo = temp->proximo;
+
+    free(temp);
+}
+
+int main() {
+    No *lista = NULL;
+
+    inserirFinal(&lista, 1);
+    inserirFinal(&lista, 2);
+    inserirFinal(&lista, 3);
+    inserirFinal(&lista, 4);
+    inserirFinal(&lista, 5);
+
+    printf("Lista inicial:\n");
+    exibirLista(lista);
+
+    removerInicio(&lista);
+    printf("\nApos removerInicio:\n");
+    exibirLista(lista);
+
+    removerFinal(&lista);
+    printf("\nApos removerFinal:\n");
+    exibirLista(lista);
+
+    removerValor(&lista, 3);
+    printf("\nApos removerValor(3):\n");
+    exibirLista(lista);
+
+    return 0;
+}
