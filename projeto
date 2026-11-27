@@ -1,0 +1,217 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct Tarefa
+{
+    int id;
+    char descricao[100];
+    int concluida;
+
+    struct Tarefa *proximo;
+} Tarefa;
+
+void cadastrarTarefa(Tarefa **lista, int *proximoId)
+{
+    Tarefa *nova = (Tarefa *) malloc(sizeof(Tarefa));
+
+    if (nova == NULL)
+    {
+        printf("Erro ao alocar memoria!\n");
+        return;
+    }
+
+    nova->id = (*proximoId)++;
+
+    printf("Descricao da tarefa: ");
+    scanf(" %[^\n]", nova->descricao);
+
+    nova->concluida = 0;
+    nova->proximo = *lista;
+    *lista = nova;
+
+    printf("Tarefa cadastrada com sucesso!\n");
+    printf("ID da tarefa: %d\n", nova->id);
+}
+
+void listarTarefas(Tarefa *lista)
+{
+    if (lista == NULL)
+    {
+        printf("\nNenhuma tarefa cadastrada!\n");
+        return;
+    }
+
+    printf("\n===== LISTA DE TAREFAS =====\n");
+
+    while (lista != NULL)
+    {
+        printf("\nID: %d\n", lista->id);
+        printf("Descricao: %s\n", lista->descricao);
+
+        if (lista->concluida == 1)
+            printf("Status: Concluida\n");
+        else
+            printf("Status: Pendente\n");
+
+        lista = lista->proximo;
+    }
+}
+
+Tarefa *buscarTarefa(Tarefa *lista, int id)
+{
+    while (lista != NULL)
+    {
+        if (lista->id == id)
+            return lista;
+
+        lista = lista->proximo;
+    }
+
+    return NULL;
+}
+
+void concluirTarefa(Tarefa *lista)
+{
+    int id;
+    Tarefa *tarefa;
+
+    printf("Digite o ID da tarefa: ");
+    scanf("%d", &id);
+
+    tarefa = buscarTarefa(lista, id);
+
+    if (tarefa == NULL)
+    {
+        printf("Tarefa nao encontrada!\n");
+        return;
+    }
+
+    tarefa->concluida = 1;
+
+    printf("Tarefa marcada como concluida!\n");
+}
+
+void removerTarefa(Tarefa **lista)
+{
+    int id;
+    Tarefa *atual = *lista;
+    Tarefa *anterior = NULL;
+
+    printf("Digite o ID da tarefa a remover: ");
+    scanf("%d", &id);
+
+    while (atual != NULL)
+    {
+        if (atual->id == id)
+        {
+            if (anterior == NULL)
+            {
+                *lista = atual->proximo;
+            }
+            else
+            {
+                anterior->proximo = atual->proximo;
+            }
+
+            free(atual);
+
+            printf("Tarefa removida com sucesso!\n");
+            return;
+        }
+
+        anterior = atual;
+        atual = atual->proximo;
+    }
+
+    printf("Tarefa nao encontrada!\n");
+}
+
+void liberarLista(Tarefa *lista)
+{
+    Tarefa *temp;
+
+    while (lista != NULL)
+    {
+        temp = lista;
+        lista = lista->proximo;
+        free(temp);
+    }
+}
+
+int main()
+{
+    Tarefa *lista = NULL;
+    int opcao;
+    int proximoId = 1;
+
+    do
+    {
+        printf("\n===== GERENCIADOR DE TAREFAS =====\n");
+        printf("1 - Cadastrar tarefa\n");
+        printf("2 - Listar tarefas\n");
+        printf("3 - Buscar tarefa por ID\n");
+        printf("4 - Concluir tarefa\n");
+        printf("5 - Remover tarefa\n");
+        printf("0 - Sair\n");
+        printf("Escolha: ");
+
+        scanf("%d", &opcao);
+
+        switch (opcao)
+        {
+            case 1:
+                cadastrarTarefa(&lista, &proximoId);
+                break;
+
+            case 2:
+                listarTarefas(lista);
+                break;
+
+            case 3:
+            {
+                int id;
+                Tarefa *tarefa;
+
+                printf("Digite o ID da tarefa: ");
+                scanf("%d", &id);
+
+                tarefa = buscarTarefa(lista, id);
+
+                if (tarefa != NULL)
+                {
+                    printf("\nTarefa encontrada!\n");
+                    printf("ID: %d\n", tarefa->id);
+                    printf("Descricao: %s\n", tarefa->descricao);
+                    printf("Status: %s\n",
+                        tarefa->concluida ? "Concluida" : "Pendente");
+                }
+                else
+                {
+                    printf("Tarefa nao encontrada!\n");
+                }
+
+                break;
+            }
+
+            case 4:
+                concluirTarefa(lista);
+                break;
+
+            case 5:
+                removerTarefa(&lista);
+                break;
+
+            case 0:
+                printf("Saindo...\n");
+                break;
+
+            default:
+                printf("Opcao invalida!\n");
+        }
+
+    } while (opcao != 0);
+
+    liberarLista(lista);
+
+    return 0;
+}
