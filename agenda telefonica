@@ -1,0 +1,172 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct Contato
+{
+    char nome[50];
+    char telefone[20];
+
+    struct Contato *proximo;
+} Contato;
+
+void cadastrarContato(Contato **lista)
+{
+    Contato *novo = (Contato *) malloc(sizeof(Contato));
+
+    if (novo == NULL)
+    {
+        printf("Erro ao alocar memoria!\n");
+        return;
+    }
+
+    printf("Nome: ");
+    scanf(" %[^\n]", novo->nome);
+
+    printf("Telefone: ");
+    scanf(" %[^\n]", novo->telefone);
+
+    novo->proximo = *lista;
+    *lista = novo;
+
+    printf("Contato cadastrado com sucesso!\n");
+}
+
+void buscarContato(Contato *lista)
+{
+    char nomeBusca[50];
+
+    printf("Digite o nome do contato: ");
+    scanf(" %[^\n]", nomeBusca);
+
+    while (lista != NULL)
+    {
+        if (strcmp(lista->nome, nomeBusca) == 0)
+        {
+            printf("\nContato encontrado!\n");
+            printf("Nome: %s\n", lista->nome);
+            printf("Telefone: %s\n", lista->telefone);
+            return;
+        }
+
+        lista = lista->proximo;
+    }
+
+    printf("Contato nao encontrado!\n");
+}
+
+void removerContato(Contato **lista)
+{
+    char nomeBusca[50];
+    Contato *atual = *lista;
+    Contato *anterior = NULL;
+
+    printf("Digite o nome do contato a remover: ");
+    scanf(" %[^\n]", nomeBusca);
+
+    while (atual != NULL)
+    {
+        if (strcmp(atual->nome, nomeBusca) == 0)
+        {
+            if (anterior == NULL)
+            {
+                *lista = atual->proximo;
+            }
+            else
+            {
+                anterior->proximo = atual->proximo;
+            }
+
+            free(atual);
+
+            printf("Contato removido com sucesso!\n");
+            return;
+        }
+
+        anterior = atual;
+        atual = atual->proximo;
+    }
+
+    printf("Contato nao encontrado!\n");
+}
+
+void listarContatos(Contato *lista)
+{
+    if (lista == NULL)
+    {
+        printf("\nAgenda vazia!\n");
+        return;
+    }
+
+    printf("\n--- AGENDA TELEFONICA ---\n");
+
+    while (lista != NULL)
+    {
+        printf("\nNome: %s\n", lista->nome);
+        printf("Telefone: %s\n", lista->telefone);
+
+        lista = lista->proximo;
+    }
+}
+
+void liberarLista(Contato *lista)
+{
+    Contato *temp;
+
+    while (lista != NULL)
+    {
+        temp = lista;
+        lista = lista->proximo;
+        free(temp);
+    }
+}
+
+int main()
+{
+    Contato *lista = NULL;
+    int opcao;
+
+    do
+    {
+        printf("\n===== AGENDA TELEFONICA =====\n");
+        printf("1 - Cadastrar contato\n");
+        printf("2 - Buscar contato\n");
+        printf("3 - Remover contato\n");
+        printf("4 - Listar contatos\n");
+        printf("0 - Sair\n");
+        printf("Escolha: ");
+
+        scanf("%d", &opcao);
+
+        switch (opcao)
+        {
+            case 1:
+                cadastrarContato(&lista);
+                break;
+
+            case 2:
+                buscarContato(lista);
+                break;
+
+            case 3:
+                removerContato(&lista);
+                break;
+
+            case 4:
+                listarContatos(lista);
+                break;
+
+            case 0:
+                printf("Saindo...\n");
+                break;
+
+            default:
+                printf("Opcao invalida!\n");
+        }
+
+    } while (opcao != 0);
+
+    liberarLista(lista);
+
+    return 0;
+}
