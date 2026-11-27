@@ -1,0 +1,59 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct No {
+    int dado;
+    struct No *proximo;
+} No;
+
+
+void inserirFinal(No **lista, int valor) {
+    No *novo = malloc(sizeof(No));
+
+    if (novo == NULL) {
+        printf("Erro ao alocar memória!\n");
+        return;
+    }
+
+    novo->dado = valor;
+    novo->proximo = NULL;
+
+    if (*lista == NULL) {
+        *lista = novo;
+        return;
+    }
+
+    No *atual = *lista;
+
+    while (atual->proximo != NULL) {
+        atual = atual->proximo;
+    }
+
+    atual->proximo = novo;
+}
+
+void exibirLista(No *lista) {
+    No *atual = lista;
+
+    while (atual != NULL) {
+        printf("%d -> ", atual->dado);
+        atual = atual->proximo;
+    }
+
+    printf("NULL\n");
+}
+
+int main() {
+    No *lista = NULL;
+
+    inserirFinal(&lista, 1);
+    exibirLista(lista);
+
+    inserirFinal(&lista, 2);
+    exibirLista(lista);
+
+    inserirFinal(&lista, 3);
+    exibirLista(lista);
+
+    return 0;
+}
